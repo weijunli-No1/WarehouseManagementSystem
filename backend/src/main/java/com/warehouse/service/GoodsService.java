@@ -91,8 +91,10 @@ public class GoodsService {
         }
     }
 
+    @Transactional
     public void delete(Long id) {
         goodsMapper.deleteById(id);
+        inventoryMapper.delete(new LambdaQueryWrapper<Inventory>().eq(Inventory::getGoodsId, id));
     }
 
     // 分类管理

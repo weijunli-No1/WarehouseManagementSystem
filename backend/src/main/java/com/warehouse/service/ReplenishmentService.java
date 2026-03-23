@@ -64,12 +64,15 @@ public class ReplenishmentService {
             var inv = inventoryMapper.selectOne(
                 new LambdaQueryWrapper<com.warehouse.entity.Inventory>()
                     .eq(com.warehouse.entity.Inventory::getGoodsId, r.getGoodsId()));
-            if (inv != null) {
-                inv.setQuantity(inv.getQuantity() + r.getQuantity());
-                inventoryMapper.updateById(inv);
-            }
+            if (inv == null) throw new BizException("该货物无库存记录，无法完成补货");
+            inv.setQuantity(inv.getQuantity() + r.getQuantity());
+            inventoryMapper.updateById(inv);
         }
     }
 
-    public void delete(Long id) { replenishmentMapper.deleteById(id); }
+    public void delete(Long id) {
+        Replenishment r = replenishmentMapper.selectById(id);
+        if (r != null && "APPROVED".equals(r.getStatus())) throw new BizException("已批准的补货申请不可删除");
+        replenishmentMapper.deleteById(id);
+    }
 }

@@ -78,6 +78,7 @@ public class StocktakeService {
         if (task == null || !"IN_PROGRESS".equals(task.getStatus())) throw new BizException("盘点任务状态异常");
 
         details.forEach(d -> {
+            if (d.getActualQty() == null) d.setActualQty(d.getSystemQty());
             d.setDiffQty(d.getActualQty() - d.getSystemQty());
             detailMapper.updateById(d);
             // 更新库存为实际数量
